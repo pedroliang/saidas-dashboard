@@ -118,6 +118,13 @@ h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--surface);cursor:pointer;user-select:none}
+.flt th{cursor:default;padding-top:0;padding-bottom:8px;text-transform:none;letter-spacing:0}
+.flt input,.flt select{width:100%;min-width:44px;height:26px;border:1px solid var(--ring);border-radius:7px;background:var(--surface);padding:0 7px;font-size:12px;color:var(--ink);font-weight:400}
+.flt th.r input{text-align:right}
+.flt input:not(:placeholder-shown),.flt select.on{border-color:var(--ink-2)}
+#t-abc thead{position:sticky;top:0;z-index:2;background:var(--surface)}
+#t-abc th{position:static}
+@media print{.flt{display:none}}
 th.sorted::after{content:" ↓";color:var(--ink-2)}
 th.sorted.asc::after{content:" ↑"}
 td.r,th.r{text-align:right}
@@ -304,7 +311,7 @@ tr:hover td{background:var(--surface-2)}
           <div class="card"><h3>Curva de Pareto <small>acumulado do volume por SKU ordenado</small></h3><div class="chart tall"><canvas id="c-abc"></canvas></div></div>
           <div class="card"><h3>Distribuição das classes</h3><div class="chart tall"><canvas id="c-abcbar"></canvas></div></div>
         </div>
-        <div class="card"><h3>Classificação completa <span class="row"><small id="abc-stock-note"></small><button class="btn xs no-print" id="abc-xlsx" type="button" title="Baixar esta tabela em Excel, na ordem exibida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Excel</button></span></h3><div class="tbl"><table id="t-abc"><thead><tr><th>#</th><th>SKU</th><th>Descrição</th><th>Classe</th><th class="r">Unidades</th><th class="r">Share</th><th class="r">Acumulado</th><th class="r">Estoque MKT</th><th class="r">Est. DF</th><th class="r">SP GL1</th><th class="r">SP Loja</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Classificação completa <span class="row"><small id="abc-fcount"></small><small id="abc-stock-note"></small><button class="btn xs no-print" id="abc-xlsx" type="button" title="Baixar esta tabela em Excel, na ordem exibida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Excel</button></span></h3><div class="tbl"><table id="t-abc"><thead><tr><th>#</th><th>SKU</th><th>Descrição</th><th>Classe</th><th class="r">Unidades</th><th class="r">Share</th><th class="r">Acumulado</th><th class="r">Estoque MKT</th><th class="r">Est. DF</th><th class="r">SP GL1</th><th class="r">SP Loja</th></tr><tr class="flt no-print"><th><button class="btn xs" type="button" id="abc-fclear" title="Limpar filtros" style="height:26px;padding:0 6px">✕</button></th><th><input data-i="1" placeholder="SKU"></th><th><input data-i="2" placeholder="Filtrar descrição…"></th><th><select data-i="3"><option value="">Todas</option><option>A</option><option>B</option><option>C</option></select></th><th class="r"><input data-i="4" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="5" placeholder="%" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="6" placeholder="%" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="7" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="8" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="9" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="10" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th></tr></thead><tbody></tbody></table></div></div>
       </div>
     </section>
 
@@ -618,7 +625,7 @@ function renderABC(){
       {label:'% dos SKUs',data:['A','B','C'].map(k=>g[k].length/(cl.length||1)*100),backgroundColor:cssVar('--seq2'),borderRadius:4,borderSkipped:'bottom',maxBarThickness:36},
       {label:'% do volume',data:['A','B','C'].map(k=>sum(g[k].map(x=>x.qty))/total*100),backgroundColor:S[0],borderRadius:4,borderSkipped:'bottom',maxBarThickness:36}]},
     options:{maintainAspectRatio:false,scales:{x:gridX,y:{max:100,grid:{color:cssVar('--grid')},border:{display:false},ticks:{callback:v=>v+'%'}}},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'rect'}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${pct(c.raw/100)}`}}}}});
-  fillTable('t-abc',cl.map((x,i)=>[i+1,x.sku,descOf(x.sku),x.cls,x.qty,x.qty/total,x.cum,stockOf(x.sku)??-Infinity,locOf(x.sku,0)??-Infinity,locOf(x.sku,1)??-Infinity,locOf(x.sku,2)??-Infinity]),[{},{},{f:v=>esc(v)||'—'},{f:v=>`<span class="tag ${v}">${v}</span>`},{r:1,f:fmt},{r:1,f:v=>pct(v)},{r:1,f:v=>pct(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)}]);
+  fillTable('t-abc',cl.map((x,i)=>[i+1,x.sku,descOf(x.sku),x.cls,x.qty,x.qty/total,x.cum,stockOf(x.sku)??-Infinity,locOf(x.sku,0)??-Infinity,locOf(x.sku,1)??-Infinity,locOf(x.sku,2)??-Infinity]),[{},{},{f:v=>esc(v)||'—'},{f:v=>`<span class="tag ${v}">${v}</span>`},{r:1,f:fmt},{r:1,pct:1,f:v=>pct(v)},{r:1,pct:1,f:v=>pct(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)}]);
   const semEst=cl.filter(x=>!STOCK.has(x.sku)).length;
   $('#abc-xlsx').disabled=!cl.length;
   $('#abc-stock-note').textContent=!stockInfo.ok?'Estoque MKT indisponível':(stockInfo.cache?'Estoque MKT em cache':'Estoque MKT atual')+(semEst?` · ${fmt(semEst)} SKUs sem estoque na aba (—)`:'');
@@ -831,14 +838,40 @@ $('#sm-head').addEventListener('pointerdown',e=>{
 });
 
 /* ============ TABLE UTIL ============ */
+/* Filtro por coluna: texto = contém; número = 10, >10, >=10, <5, 10-50, "vazio" (sem valor) */
+const normTxt=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function numMatch(v,q,pctCol){
+  q=q.trim().replace(/\s+/g,''); if(!q) return true;
+  const miss=(v===-Infinity||v===null||v===undefined||v==='');
+  if(/^(vazio|—|-|sem)$/i.test(q)) return miss;
+  if(miss) return false;
+  const x=pctCol?v*100:v, n=t=>parseFloat(t.replace('%','').replace(/\./g,'').replace(',','.'));
+  let m;
+  if((m=q.match(/^(>=|<=|>|<|=|<>|!=)(.+)$/))){const y=n(m[2]); if(isNaN(y)) return true;
+    return {'>=':x>=y,'<=':x<=y,'>':x>y,'<':x<y,'=':x===y,'<>':x!==y,'!=':x!==y}[m[1]];}
+  if((m=q.match(/^(-?[\d.,%]+)-(-?[\d.,%]+)$/))){const a=n(m[1]),b=n(m[2]); return x>=Math.min(a,b)&&x<=Math.max(a,b);}
+  const y=n(q); return isNaN(y)?true:(pctCol?Math.abs(x-y)<0.05:x===y);
+}
 function fillTable(id, rows, cols){
-  const t=document.getElementById(id); const tb=t.querySelector('tbody'); const ths=[...t.querySelectorAll('th')];
+  const t=document.getElementById(id); t._all=rows; t._cols=cols; drawTable(id);
+}
+function drawTable(id){
+  const t=document.getElementById(id); const tb=t.querySelector('tbody'); const ths=[...t.querySelectorAll('thead tr:first-child th')];
+  const cols=t._cols||[]; let rows=t._all||[];
+  const fl=[...t.querySelectorAll('.flt [data-i]')].map(el=>({i:+el.dataset.i,q:el.value.trim(),sel:el.tagName==='SELECT',el})).filter(f=>{if(f.sel) f.el.classList.toggle('on',!!f.q); return f.q;});
+  if(fl.length) rows=rows.filter(r=>fl.every(f=>{const v=r[f.i], c=cols[f.i]||{};
+    if(f.sel) return String(v)===f.q;
+    if(typeof v==='number'||v===null) return numMatch(v,f.q,c.pct);
+    return normTxt(v).includes(normTxt(f.q));}));
   const st=sortState[id];
   if(st){ rows=rows.slice().sort((a,b)=>{const x=a[st.i],y=b[st.i]; const c=(typeof x==='number'&&typeof y==='number')?x-y:String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true}); return st.asc?c:-c;}); }
-  ths.forEach((th,i)=>{th.classList.toggle('sorted',!!st&&st.i===i);th.classList.toggle('asc',!!st&&st.i===i&&st.asc);th.onclick=()=>{sortState[id]=st&&st.i===i?{i,asc:!st.asc}:{i,asc:false};render();};});
-  tb.innerHTML=rows.slice(0,2000).map(r=>'<tr>'+r.map((v,i)=>{const c=cols[i]||{};return `<td class="${c.r?'r num':''}">${c.f?c.f(v):esc(v??'')}</td>`;}).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="empty">Sem dados no período.</td></tr>`;
-  t._rows=rows; t._cols=cols;
+  ths.forEach((th,i)=>{th.classList.toggle('sorted',!!st&&st.i===i);th.classList.toggle('asc',!!st&&st.i===i&&st.asc);th.onclick=()=>{const s0=sortState[id];sortState[id]=s0&&s0.i===i?{i,asc:!s0.asc}:{i,asc:false};drawTable(id);};});
+  tb.innerHTML=rows.slice(0,2000).map(r=>'<tr>'+r.map((v,i)=>{const c=cols[i]||{};return `<td class="${c.r?'r num':''}">${c.f?c.f(v):esc(v??'')}</td>`;}).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="empty">${fl.length?'Nenhum resultado para os filtros.':'Sem dados no período.'}</td></tr>`;
+  t._rows=rows;
+  const cnt=document.getElementById(id.replace('t-','')+'-fcount'); if(cnt) cnt.textContent=fl.length?`${fmt(rows.length)} de ${fmt(t._all.length)} SKUs · `:'';
 }
+document.querySelectorAll('.flt [data-i]').forEach(el=>{const t=el.closest('table'); el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>drawTable(t.id)); el.addEventListener('click',e=>e.stopPropagation());});
+document.getElementById('abc-fclear').onclick=e=>{e.stopPropagation(); document.querySelectorAll('#t-abc .flt [data-i]').forEach(el=>el.value=''); drawTable('t-abc');};
 
 /* ============ EXPORT: EXCEL ============ */
 function exportXlsx(){
