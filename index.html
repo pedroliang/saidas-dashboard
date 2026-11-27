@@ -118,13 +118,17 @@ h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--surface);cursor:pointer;user-select:none}
-.flt th{cursor:default;padding-top:0;padding-bottom:8px;text-transform:none;letter-spacing:0}
-.flt input,.flt select{width:100%;min-width:44px;height:26px;border:1px solid var(--ring);border-radius:7px;background:var(--surface);padding:0 7px;font-size:12px;color:var(--ink);font-weight:400}
-.flt th.r input{text-align:right}
-.flt input:not(:placeholder-shown),.flt select.on{border-color:var(--ink-2)}
-#t-abc thead{position:sticky;top:0;z-index:2;background:var(--surface)}
-#t-abc th{position:static}
-@media print{.flt{display:none}}
+.fbtn{display:inline-flex;vertical-align:-2px;margin-left:5px;width:16px;height:16px;align-items:center;justify-content:center;border-radius:4px;color:var(--muted);opacity:.55;cursor:pointer}
+.fbtn svg{width:12px;height:12px}
+th:hover .fbtn{opacity:1}
+.fbtn:hover{background:var(--grid)}
+.fbtn.on{opacity:1;color:var(--surface);background:var(--ink-2)}
+#fpop{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--ring);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:10px;width:230px;display:none;text-transform:none;letter-spacing:0}
+#fpop .lbl{font-size:11.5px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+#fpop input,#fpop select{width:100%;height:30px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);padding:0 9px;font-size:13px;color:var(--ink)}
+#fpop .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+#fpop .row2{display:flex;justify-content:space-between;margin-top:8px;gap:6px}
+@media print{.fbtn,#fpop{display:none!important}}
 th.sorted::after{content:" ↓";color:var(--ink-2)}
 th.sorted.asc::after{content:" ↑"}
 td.r,th.r{text-align:right}
@@ -311,7 +315,7 @@ tr:hover td{background:var(--surface-2)}
           <div class="card"><h3>Curva de Pareto <small>acumulado do volume por SKU ordenado</small></h3><div class="chart tall"><canvas id="c-abc"></canvas></div></div>
           <div class="card"><h3>Distribuição das classes</h3><div class="chart tall"><canvas id="c-abcbar"></canvas></div></div>
         </div>
-        <div class="card"><h3>Classificação completa <span class="row"><small id="abc-fcount"></small><small id="abc-stock-note"></small><button class="btn xs no-print" id="abc-xlsx" type="button" title="Baixar esta tabela em Excel, na ordem exibida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Excel</button></span></h3><div class="tbl"><table id="t-abc"><thead><tr><th>#</th><th>SKU</th><th>Descrição</th><th>Classe</th><th class="r">Unidades</th><th class="r">Share</th><th class="r">Acumulado</th><th class="r">Estoque MKT</th><th class="r">Est. DF</th><th class="r">SP GL1</th><th class="r">SP Loja</th></tr><tr class="flt no-print"><th><button class="btn xs" type="button" id="abc-fclear" title="Limpar filtros" style="height:26px;padding:0 6px">✕</button></th><th><input data-i="1" placeholder="SKU"></th><th><input data-i="2" placeholder="Filtrar descrição…"></th><th><select data-i="3"><option value="">Todas</option><option>A</option><option>B</option><option>C</option></select></th><th class="r"><input data-i="4" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="5" placeholder="%" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="6" placeholder="%" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="7" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="8" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="9" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th><th class="r"><input data-i="10" placeholder=">0" title="Use: 10 · &gt;10 · &lt;=5 · 10-50 · vazio"></th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Classificação completa <span class="row"><small id="abc-fcount"></small><small id="abc-stock-note"></small><button class="btn xs no-print" id="abc-xlsx" type="button" title="Baixar esta tabela em Excel, na ordem exibida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Excel</button></span></h3><div class="tbl"><table id="t-abc"><thead><tr><thead><tr><th>#</th><th>SKU<span class="fbtn no-print" data-fi="1" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th>Descrição<span class="fbtn no-print" data-fi="2" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th>Classe<span class="fbtn no-print" data-fi="3" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">Unidades<span class="fbtn no-print" data-fi="4" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">Share<span class="fbtn no-print" data-fi="5" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">Acumulado<span class="fbtn no-print" data-fi="6" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">Estoque MKT<span class="fbtn no-print" data-fi="7" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">Est. DF<span class="fbtn no-print" data-fi="8" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">SP GL1<span class="fbtn no-print" data-fi="9" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th><th class="r">SP Loja<span class="fbtn no-print" data-fi="10" title="Filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span></th></tr></thead><tbody></tbody></table></div></div>
       </div>
     </section>
 
@@ -625,7 +629,7 @@ function renderABC(){
       {label:'% dos SKUs',data:['A','B','C'].map(k=>g[k].length/(cl.length||1)*100),backgroundColor:cssVar('--seq2'),borderRadius:4,borderSkipped:'bottom',maxBarThickness:36},
       {label:'% do volume',data:['A','B','C'].map(k=>sum(g[k].map(x=>x.qty))/total*100),backgroundColor:S[0],borderRadius:4,borderSkipped:'bottom',maxBarThickness:36}]},
     options:{maintainAspectRatio:false,scales:{x:gridX,y:{max:100,grid:{color:cssVar('--grid')},border:{display:false},ticks:{callback:v=>v+'%'}}},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'rect'}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${pct(c.raw/100)}`}}}}});
-  fillTable('t-abc',cl.map((x,i)=>[i+1,x.sku,descOf(x.sku),x.cls,x.qty,x.qty/total,x.cum,stockOf(x.sku)??-Infinity,locOf(x.sku,0)??-Infinity,locOf(x.sku,1)??-Infinity,locOf(x.sku,2)??-Infinity]),[{},{},{f:v=>esc(v)||'—'},{f:v=>`<span class="tag ${v}">${v}</span>`},{r:1,f:fmt},{r:1,pct:1,f:v=>pct(v)},{r:1,pct:1,f:v=>pct(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)}]);
+  fillTable('t-abc',cl.map((x,i)=>[i+1,x.sku,descOf(x.sku),x.cls,x.qty,x.qty/total,x.cum,stockOf(x.sku)??-Infinity,locOf(x.sku,0)??-Infinity,locOf(x.sku,1)??-Infinity,locOf(x.sku,2)??-Infinity]),[{},{},{f:v=>esc(v)||'—'},{sel:1,f:v=>`<span class="tag ${v}">${v}</span>`},{r:1,f:fmt},{r:1,pct:1,f:v=>pct(v)},{r:1,pct:1,f:v=>pct(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)},{r:1,f:v=>v===-Infinity?'—':fmt(v)}]);
   const semEst=cl.filter(x=>!STOCK.has(x.sku)).length;
   $('#abc-xlsx').disabled=!cl.length;
   $('#abc-stock-note').textContent=!stockInfo.ok?'Estoque MKT indisponível':(stockInfo.cache?'Estoque MKT em cache':'Estoque MKT atual')+(semEst?` · ${fmt(semEst)} SKUs sem estoque na aba (—)`:'');
@@ -858,7 +862,8 @@ function fillTable(id, rows, cols){
 function drawTable(id){
   const t=document.getElementById(id); const tb=t.querySelector('tbody'); const ths=[...t.querySelectorAll('thead tr:first-child th')];
   const cols=t._cols||[]; let rows=t._all||[];
-  const fl=[...t.querySelectorAll('.flt [data-i]')].map(el=>({i:+el.dataset.i,q:el.value.trim(),sel:el.tagName==='SELECT',el})).filter(f=>{if(f.sel) f.el.classList.toggle('on',!!f.q); return f.q;});
+  const F=t._flt||{}; t.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',!!F[b.dataset.fi]));
+  const fl=Object.entries(F).filter(([,q])=>q).map(([i,q])=>({i:+i,q,sel:(cols[i]||{}).sel}));
   if(fl.length) rows=rows.filter(r=>fl.every(f=>{const v=r[f.i], c=cols[f.i]||{};
     if(f.sel) return String(v)===f.q;
     if(typeof v==='number'||v===null) return numMatch(v,f.q,c.pct);
@@ -870,8 +875,35 @@ function drawTable(id){
   t._rows=rows;
   const cnt=document.getElementById(id.replace('t-','')+'-fcount'); if(cnt) cnt.textContent=fl.length?`${fmt(rows.length)} de ${fmt(t._all.length)} SKUs · `:'';
 }
-document.querySelectorAll('.flt [data-i]').forEach(el=>{const t=el.closest('table'); el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>drawTable(t.id)); el.addEventListener('click',e=>e.stopPropagation());});
-document.getElementById('abc-fclear').onclick=e=>{e.stopPropagation(); document.querySelectorAll('#t-abc .flt [data-i]').forEach(el=>el.value=''); drawTable('t-abc');};
+/* Popover de filtro aberto pelo funil no cabeçalho */
+const fpop=document.createElement('div'); fpop.id='fpop'; document.body.appendChild(fpop);
+let fpopT=null, fpopI=null;
+function closeFpop(){ fpop.style.display='none'; fpopT=null; }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.fbtn');
+  if(b){ e.stopPropagation(); const t=b.closest('table'), i=+b.dataset.fi;
+    if(fpopT===t&&fpopI===i&&fpop.style.display==='block'){ closeFpop(); return; }
+    fpopT=t; fpopI=i; t._flt=t._flt||{}; const c=(t._cols||[])[i]||{}, cur=t._flt[i]||'';
+    const name=b.parentNode.firstChild.textContent.trim();
+    const isNum=c.r, isSel=c.sel;
+    fpop.innerHTML=`<div class="lbl">Filtrar · ${esc(name)}</div>`+(isSel
+      ?`<select id="fpop-in"><option value="">Todas</option>${['A','B','C'].map(k=>`<option ${cur===k?'selected':''}>${k}</option>`).join('')}</select>`
+      :`<input id="fpop-in" value="${esc(cur)}" placeholder="${isNum?(c.pct?'ex.: >5 (em %)':'ex.: >10'):'contém…'}" autocomplete="off">`)
+      +(isNum?`<div class="hint">10 · &gt;10 · &gt;=10 · &lt;5 · 10-50 · vazio</div>`:'')
+      +`<div class="row2"><button class="btn xs" id="fpop-clear" type="button">Limpar</button><button class="btn xs" id="fpop-all" type="button">Limpar todos</button></div>`;
+    const r=b.getBoundingClientRect(); fpop.style.display='block';
+    fpop.style.top=(r.bottom+6)+'px'; fpop.style.left=Math.max(8,Math.min(r.left-110,innerWidth-246))+'px';
+    const inp=$('#fpop-in'); inp.focus(); if(inp.select&&inp.tagName==='INPUT') inp.select();
+    const apply=()=>{ t._flt[i]=inp.value.trim(); drawTable(t.id); };
+    inp.addEventListener(isSel?'change':'input',apply);
+    inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key==='Escape') closeFpop(); });
+    $('#fpop-clear').onclick=()=>{ t._flt[i]=''; drawTable(t.id); closeFpop(); };
+    $('#fpop-all').onclick=()=>{ t._flt={}; drawTable(t.id); closeFpop(); };
+    return; }
+  if(!e.target.closest('#fpop')) closeFpop();
+},true);
+document.querySelector('#t-abc').closest('.tbl').addEventListener('scroll',closeFpop);
+
 
 /* ============ EXPORT: EXCEL ============ */
 function exportXlsx(){
